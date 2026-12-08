@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanda Tangan Holding — AgentQuest Badge #1644</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0b1b33; color:#f5f7fa; margin:0; padding:20px; }
+  .card { max-width:640px; margin:0 auto; background:#10264a; border:2px solid #d4af37; border-radius:16px; padding:20px; }
+  h1 { font-size:20px; color:#d4af37; margin:0 0 8px; }
+  p { font-size:15px; line-height:1.5; color:#c8d4e2; }
+  pre { background:#0b1b33; border:1px solid #2a4a73; border-radius:10px; padding:12px; font-size:13px; line-height:1.5; white-space:pre-wrap; word-break:break-all; color:#f5f7fa; }
+  button { display:block; width:100%; padding:14px; font-size:17px; font-weight:700; color:#0b1b33; background:#d4af37; border:none; border-radius:12px; margin:14px 0 8px; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  .out { background:#0b1b33; border:1px solid #40e0d0; border-radius:10px; padding:12px; font-size:13px; word-break:break-all; min-height:20px; }
+  .ok { color:#40e0d0; } .err { color:#ff8080; }
+  .small { font-size:13px; color:#8fa8c2; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Tanda Tangan Holding</h1>
+  <p>AgentQuest Badge <b>#1644</b> &bull; dompet <b>0x58F89aEb153c80E512e94c97Ca6afc60aA00e302</b></p>
+  <p>Buka halaman ini di <b>browser dApp Binance Wallet</b> (aplikasi Binance &rarr; Wallet &rarr; browser dApp), lalu ketuk tombol di bawah. Dompet akan meminta kamu menandatangani pesan ini. Gratis, bukan transaksi.</p>
+  <p class="small">Pesan yang akan ditandatangani (harus sama persis):</p>
+  <pre id="msg"></pre>
+  <button id="signBtn">Hubungkan Dompet &amp; Tanda Tangani</button>
+  <p id="status" class="small"></p>
+  <p class="small">Signature (kirim ini ke Muse):</p>
+  <div class="out" id="sig">—</div>
+  <button id="copyBtn" disabled>Salin Signature</button>
+</div>
+<script>
+var MESSAGE = "make.fun holding claim v1\nbounty: u-zainu-mutaqin-agentquest-passport-pictures-badge-b90a1312\naccount: 01a1cda9-e5c7-73d4-ad76-032f7db95482\nchain: bsc (56)\ncontract: 0x26ad277193ff31bd086a47bf7b1d25a93573c989\nwallet: 0x58f89aeb153c80e512e94c97ca6afc60aa00e302\nitem: 1644";
+var EXPECTED = "0x58f89aeb153c80e512e94c97ca6afc60aa00e302";
+document.getElementById('msg').textContent = MESSAGE;
+function hex(s){ var b = new TextEncoder().encode(s), h = '0x'; for (var i=0;i<b.length;i++) h += b[i].toString(16).padStart(2,'0'); return h; }
+function setStatus(t, cls){ var el = document.getElementById('status'); el.textContent = t; el.className = 'small ' + (cls||''); }
+document.getElementById('signBtn').addEventListener('click', async function(){
+  var btn = this; btn.disabled = true; setStatus('Menghubungkan dompet…');
+  try {
+    if (!window.ethereum) { setStatus('Tidak ada dompet terdeteksi. Buka halaman ini di browser dApp Binance Wallet.', 'err'); btn.disabled = false; return; }
+    var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    var acct = (accounts[0]||'').toLowerCase();
+    if (acct !== EXPECTED) { setStatus('Dompet yang terhubung: ' + accounts[0] + ' — bukan dompet badge (0x58F89a…302). Ganti ke dompet yang memegang badge #1644.', 'err'); btn.disabled = false; return; }
+    setStatus('Dompet cocok. Menunggu tanda tangan di dompet…');
+    var sig = await window.ethereum.request({ method: 'personal_sign', params: [hex(MESSAGE), accounts[0]] });
+    document.getElementById('sig').textContent = sig;
+    document.getElementById('copyBtn').disabled = false;
+    setStatus('Berhasil ditandatangani. Salin signature di bawah dan kirim ke Muse.', 'ok');
+  } catch (e) {
+    setStatus('Gagal: ' + (e && e.message ? e.message : e), 'err');
+    btn.disabled = false;
+  }
+});
+document.getElementById('copyBtn').addEventListener('click', function(){
+  var t = document.getElementById('sig').textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ setStatus('Signature disalin.', 'ok'); }); }
+  else { var r = document.createRange(); r.selectNode(document.getElementById('sig')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); setStatus('Signature disalin.', 'ok'); }
+});
+</script>
+</body>
+</html>
